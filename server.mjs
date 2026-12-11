@@ -85,7 +85,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404, { ...BASE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('Not found');
     }
-    const data = await readFile(path.join(ROOT, entry[0]));
+    const data = await readFile(path.join(ROOT, 'public', entry[0]));
     res.writeHead(200, { ...BASE_HEADERS, 'Content-Type': entry[1], 'Cache-Control': 'no-cache' });
     res.end(data);
   } catch (err) {
