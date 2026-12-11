@@ -4,7 +4,7 @@ VELL has two parts:
 
 | Part | What | Needs |
 |---|---|---|
-| `public/` (`index.html`, `tryon.js`, `tryon.css`) | The studio and the try-on screen (static files) | A browser |
+| `index.html`, `tryon.js`, `tryon.css` | The studio and the try-on screen (static files) | A browser |
 | `api/` | The `/api/tryon/*` API. Runs as Vercel functions, or locally through `server.mjs` | Node.js 20.12+, no packages |
 | `tryon-service/` | Python FastAPI service running **FASHN VTON v1.5**, the open-source try-on model (Apache-2.0) | Python 3.10+, PyTorch, an **NVIDIA GPU with about 8 GB of VRAM** |
 
@@ -80,7 +80,7 @@ The **styling note** is not sent to the model. FASHN VTON v1.5 takes no text inp
 
 Vercel hosts the studio and the `/api/tryon/*` functions. It **cannot** run the AI model: the model needs PyTorch and an NVIDIA GPU (several GB), far above Vercel's 500 MB function limit and with no GPU. `.vercelignore` therefore leaves `tryon-service/` out of the deployment.
 
-1. Import the GitHub repo in Vercel. Root Directory: the repo root (leave it empty). Framework preset: **Other**. Leave Build Command and Output Directory unset: `vercel.json` sets the output to `public/`.
+1. Import the GitHub repo in Vercel. **Root Directory must be the repo root (empty), not `tryon-service`.** Framework preset: **Other**. Leave Build Command and Output Directory unset: `vercel.json` runs `build.mjs`, which copies the site into `dist/`.
 2. Deploy. The studio works straight away. The try-on screen says AI try-on is not connected until step 3.
 3. Run `tryon-service/` on a GPU server (next section) reachable over **HTTPS**, then in Vercel → Project → Settings → Environment Variables add:
    - `TRYON_SERVICE_URL` = `https://<your-gpu-service>`

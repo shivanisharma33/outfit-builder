@@ -3,3 +3,4 @@ node_modules/
 tryon-service/.venv/
 tryon-service/weights/
 __pycache__/
+dist/
