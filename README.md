@@ -4,14 +4,15 @@ VELL has two parts:
 
 | Part | What | Needs |
 |---|---|---|
-| `server.mjs` | Node server: the studio, the try-on screen and the `/api/tryon/*` API | Node.js 20.12+, no packages |
+| `index.html`, `tryon.js`, `tryon.css` | The studio and the try-on screen (static files) | A browser |
+| `api/` | The `/api/tryon/*` API. Runs as Vercel functions, or locally through `server.mjs` | Node.js 20.12+, no packages |
 | `tryon-service/` | Python FastAPI service running **FASHN VTON v1.5**, the open-source try-on model (Apache-2.0) | Python 3.10+, PyTorch, an **NVIDIA GPU with about 8 GB of VRAM** |
 
-There is no paid API and no API key. The browser only talks to the Node server. Node calls the Python service over an internal HTTP request and polls for the result, so slow inference never blocks Node.
+There is no paid API and no API key. The browser only talks to the `/api/tryon/*` API. Node calls the Python service over an internal HTTP request and polls for the result, so slow inference never blocks Node.
 
 ```
-browser ──multipart──▶ server.mjs ──multipart──▶ tryon-service/app.py ──▶ FASHN VTON v1.5 (GPU)
-        ◀─ status/result ─        ◀─ job status / PNG ─
+browser ──multipart──▶ api/ (Vercel or server.mjs) ──multipart──▶ tryon-service/app.py ──▶ FASHN VTON v1.5 (GPU)
+        ◀─ status/result ─                         ◀─ job status / PNG ─
 ```
 
 ## Hardware
@@ -75,9 +76,22 @@ The model supports exactly three categories, plus one experimental path in VELL:
 
 The **styling note** is not sent to the model. FASHN VTON v1.5 takes no text input.
 
-## Deploy to a GPU server
+## Deploy the website to Vercel
 
-The AI service runs on the GPU machine and the Node server can run anywhere.
+Vercel hosts the studio and the `/api/tryon/*` functions. It **cannot** run the AI model: the model needs PyTorch and an NVIDIA GPU (several GB), far above Vercel's 500 MB function limit and with no GPU. `.vercelignore` therefore leaves `tryon-service/` out of the deployment.
+
+1. Import the GitHub repo in Vercel. Framework preset: **Other**. No build command, no output directory; `vercel.json` already sets this.
+2. Deploy. The studio works straight away. The try-on screen says AI try-on is not connected until step 3.
+3. Run `tryon-service/` on a GPU server (next section) reachable over **HTTPS**, then in Vercel → Project → Settings → Environment Variables add:
+   - `TRYON_SERVICE_URL` = `https://<your-gpu-service>`
+   - `TRYON_SERVICE_TOKEN` = a long random secret, the same one the service uses
+   Redeploy after adding them.
+
+Vercel limits a request to 4.5 MB, so the browser resizes each photo to at most 1536 px before upload (the model works at 576×864 anyway).
+
+## Deploy the AI service to a GPU server
+
+The AI service runs on the GPU machine. The website (Vercel or `server.mjs`) can run anywhere.
 
 ```bash
 # On the GPU host
@@ -88,7 +102,7 @@ docker run -d --gpus all -p 127.0.0.1:8001:8001 \
   -v vell-weights:/app/weights -v vell-hf:/root/.cache/huggingface vell-tryon
 ```
 
-Then, in VELL's `.env`:
+Then, in VELL's `.env` (or Vercel's environment variables):
 
 ```
 TRYON_SERVICE_URL=http://<gpu-host-private-address>:8001

@@ -9,7 +9,7 @@
   const EXT_RE = /\.(jpe?g|png|webp)$/i;
   const MAX_BYTES = 10 * 1024 * 1024;
   const MIN_SIDE = 256;
-  const MAX_SIDE = 2048; // long side sent to the provider
+  const MAX_SIDE = 1536; // long side sent to the provider (the model outputs 576x864; keeps both photos under hosting upload limits)
   const POLL_TIMEOUT_MS = 10 * 60 * 1000; // GPU
   const CPU_POLL_TIMEOUT_MS = 6 * 60 * 60 * 1000; // CPU inference can genuinely take hours
 
@@ -438,7 +438,10 @@
     }
     let body = {};
     try { body = await res.json(); } catch { /* empty */ }
-    if (!res.ok) throw new Error(body.error || `The request failed (HTTP ${res.status}).`);
+    if (!res.ok) {
+      if (res.status === 413 && !body.error) throw new Error('The photos are too large to upload. Try smaller images.');
+      throw new Error(body.error || `The request failed (HTTP ${res.status}).`);
+    }
     return body;
   }
 

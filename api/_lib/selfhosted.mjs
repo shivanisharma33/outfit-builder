@@ -4,9 +4,7 @@
 
 import { TryOnError } from './errors.mjs';
 
-const START_HINT = 'Start it with:  cd tryon-service  then  .venv\\Scripts\\python app.py';
-
-export function selfHostedVton({ url, token }) {
+export function selfHostedVton({ url, token, startHint = '' }) {
   async function call(path, init = {}, timeoutMs = 15_000) {
     let res;
     try {
@@ -17,7 +15,7 @@ export function selfHostedVton({ url, token }) {
       });
     } catch (err) {
       if (err?.name === 'TimeoutError') throw new TryOnError(504, 'service_timeout', 'The AI try-on service did not respond in time.');
-      throw new TryOnError(503, 'service_down', `The AI try-on service is not running. ${START_HINT}`);
+      throw new TryOnError(503, 'service_down', `The AI try-on service is not reachable. ${startHint}`.trim());
     }
     let body = null;
     try { body = await res.json(); } catch { /* non-JSON */ }
