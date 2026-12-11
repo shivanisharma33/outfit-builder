@@ -1,0 +1,10 @@
+# API layer
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pillow>=9.0
+huggingface_hub>=0.20
+
+# Model: official FASHN VTON v1.5 (Apache-2.0). Install PyTorch first (see setup scripts) so the
+# right CUDA or CPU build is used.
+fashn-vton @ git+https://github.com/fashn-AI/fashn-vton-1.5.git
