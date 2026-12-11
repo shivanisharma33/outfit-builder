@@ -1,7 +1,0 @@
-# Only the API layer, without PyTorch or the model. With these alone the service starts,
-# reports why the model is unavailable, and validates uploads. Useful on machines without a GPU.
-fastapi>=0.110
-uvicorn>=0.29
-python-multipart>=0.0.9
-pillow>=9.0
-huggingface_hub>=0.20

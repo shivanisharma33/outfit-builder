@@ -1,11 +1,5 @@
-# The GPU model service (PyTorch + FASHN VTON, several GB) cannot run on Vercel.
-# Host it on a GPU server and point TRYON_SERVICE_URL at it instead.
 tryon-service/
-# Local-only files
 server.mjs
 README.md
 .env
 .env.*
-__pycache__/
-node_modules/
-dist/

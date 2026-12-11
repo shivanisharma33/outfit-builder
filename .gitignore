@@ -1,6 +1,7 @@
 .env
-node_modules/
-tryon-service/.venv/
-tryon-service/weights/
 __pycache__/
 dist/
+node_modules/
+tryon-service/
+tryon-service/.venv/
+tryon-service/weights/
